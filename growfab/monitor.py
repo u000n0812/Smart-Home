@@ -1,12 +1,11 @@
-"""센서 이상 감지 — 가정판 Risk/Issue 관리 (SPC).
+"""재배 챔버 환경 SPC 모니터링 — Risk/Issue 관리.
 
-반도체 라인의 FDC/SPC가 하는 일과 동일하게, 각 센서 지표를
-'같은 시각대의 과거 분포'와 비교해 3σ를 벗어나는 관측치를 검출한다.
-(온습도·전력은 하루 주기성이 강하므로, 전체 평균이 아니라
- 시각대별(hour-of-day) 관리도를 쓰는 것이 오탐을 크게 줄인다.)
+온도·습도를 시각대별(hour-of-day) 3σ 관리도로 감시한다.
+발아·생육 환경의 이상(히터 고장, 가습 급수 소진 등)은 수율 저하로
+직결되므로, 반도체 라인의 FDC/SPC처럼 이탈을 조기에 검출해 알람을 남긴다.
 
-검출 결과는 anomalies 테이블에 적재되어 대시보드의 알람 목록과
-센서 차트의 마커로 표시된다.
+실물 센서(DHT22) 수집 훅도 이 모듈에 둔다 — 시뮬레이션과 실측이
+같은 테이블(sensor_readings)을 쓰므로 상위 로직은 동일하게 동작한다.
 """
 
 import math
@@ -15,10 +14,10 @@ from datetime import datetime
 
 from . import db
 
-Z_WARNING = 3.0    # 3σ 초과 → 경고
-Z_CRITICAL = 4.5   # 4.5σ 초과 → 심각 (즉시 조치)
+Z_WARNING = 3.0
+Z_CRITICAL = 4.5
 
-METRIC_NAMES = {"temp_c": "실내 온도", "humidity": "실내 습도", "power_kw": "소비 전력"}
+METRIC_NAMES = {"temp_c": "챔버 온도", "humidity": "챔버 습도"}
 
 
 @dataclass
@@ -27,7 +26,7 @@ class Anomaly:
     metric: str
     value: float
     zscore: float
-    severity: str   # warning / critical
+    severity: str
     note: str
 
 
@@ -37,7 +36,6 @@ def detect() -> list[Anomaly]:
     rows = conn.execute(
         "SELECT ts, metric, value FROM sensor_readings ORDER BY ts").fetchall()
 
-    # (metric, hour-of-day)별 분포 수집
     groups: dict[tuple[str, int], list[float]] = {}
     for r in rows:
         hour = datetime.fromisoformat(r["ts"]).hour
@@ -70,3 +68,28 @@ def detect() -> list[Anomaly]:
     conn.commit()
     conn.close()
     return found
+
+
+def collect_once() -> dict[str, float]:
+    """DHT22 센서를 1회 읽어 적재한다 (라즈베리파이 실운영용).
+
+    라이브러리/장비가 없으면 빈 dict를 반환하므로 어디서든 안전하게 호출 가능.
+    cron 예: 0 * * * * python main.py collect
+    """
+    try:
+        import adafruit_dht  # type: ignore
+        import board  # type: ignore
+        sensor = adafruit_dht.DHT22(board.D4)
+        readings = {"temp_c": float(sensor.temperature),
+                    "humidity": float(sensor.humidity)}
+    except Exception:
+        return {}
+
+    ts = datetime.now().replace(minute=0, second=0, microsecond=0).isoformat()
+    conn = db.connect()
+    for metric, value in readings.items():
+        conn.execute("INSERT OR REPLACE INTO sensor_readings VALUES (?,?,?)",
+                     (ts, metric, round(value, 2)))
+    conn.commit()
+    conn.close()
+    return readings
