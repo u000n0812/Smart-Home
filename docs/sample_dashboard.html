@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeFAB 운영 대시보드</title>
+<style>
+:root{
+  --surface-1:#fcfcfb; --page:#f9f9f7; --ink:#0b0b0b; --ink-2:#52514e;
+  --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7;
+  --series-1:#2a78d6; --series-2:#1baf7a; --series-3:#eda100; --series-4:#008300;
+  --good:#006300; --border:rgba(11,11,11,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-1:#1a1a19; --page:#0d0d0d; --ink:#ffffff; --ink-2:#c3c2b7;
+    --muted:#898781; --grid:#2c2c2a; --axis:#383835;
+    --series-1:#3987e5; --series-2:#199e70; --series-3:#c98500; --series-4:#008300;
+    --good:#0ca30c; --border:rgba(255,255,255,.10);
+  }
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+     background:var(--page);color:var(--ink);padding:28px 16px 60px}
+main{max-width:1060px;margin:0 auto}
+h1{font-size:22px;font-weight:650}
+h2{font-size:15px;font-weight:600;margin-bottom:4px}
+.sub{color:var(--ink-2);font-size:13px;margin-top:4px}
+.card{background:var(--surface-1);border:1px solid var(--border);
+      border-radius:12px;padding:18px 20px;margin-top:16px;overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+       gap:12px;margin-top:20px}
+.tile{background:var(--surface-1);border:1px solid var(--border);
+      border-radius:12px;padding:14px 16px}
+.tile .k{font-size:12.5px;color:var(--ink-2)}
+.tile .v{font-size:26px;font-weight:600;margin-top:4px}
+.tile .d{font-size:12px;margin-top:4px;color:var(--ink-2)}
+.tile .d.up{color:var(--good);font-weight:600}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;fill:var(--ink)}
+.label{font-size:13px;fill:var(--ink)}
+.secondary{fill:var(--ink-2)}
+.muted{fill:var(--muted)}
+.small{font-size:11.5px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th{text-align:left;color:var(--ink-2);font-weight:600;font-size:12.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{font-size:12px;font-weight:600}
+.badge.crit{color:#d03b3b}.badge.warn{color:#9a6a00}
+@media (prefers-color-scheme: dark){.badge.warn{color:#fab219}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;
+        color:var(--ink-2);margin:6px 0 2px}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;
+            margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);
+     font-size:12.5px;padding:6px 9px;border-radius:7px;opacity:0;
+     transition:opacity .08s;max-width:320px;z-index:9}
+</style></head><body>
+<main>
+  <h1>HomeFAB 운영 대시보드</h1>
+  <div class="sub">우리 집을 하나의 FAB처럼 — 2026-07-09 가동 계획 · 최근 30일 실적 기준</div>
+
+  <div class="tiles"><div class="tile"><div class="k">내일 전기료 (계획)</div><div class="v">879원</div><div class="d up">관성 운전 1,656원 대비 −778원 (47%)</div></div><div class="tile"><div class="k">피크 부하율</div><div class="v">66.7%</div><div class="d ">계약전력 3kW 기준</div></div><div class="tile"><div class="k">설비 가동률</div><div class="v">10.8%</div><div class="d ">가동시간 / 허용시간</div></div><div class="tile"><div class="k">발주 필요 자재</div><div class="v">1건</div><div class="d ">결품 위험 1건</div></div><div class="tile"><div class="k">이상 감지 (30일)</div><div class="v">5건</div><div class="d ">심각 3건</div></div></div>
+
+  <div class="card">
+    <h2>내일 가동 스케줄 (생산계획)</h2>
+    <div class="sub">배경 음영 = 시간대별 전력 단가(진할수록 비쌈) · 가는 선 = 가동 허용 시간대 · 세탁기 → 건조기 선행 제약 반영</div>
+    <div class="legend"><span><span class="sw" style="background:var(--series-1)"></span>세탁기</span><span><span class="sw" style="background:var(--series-2)"></span>건조기</span><span><span class="sw" style="background:var(--series-3)"></span>식기세척기</span><span><span class="sw" style="background:var(--series-4)"></span>로봇청소기</span></div>
+    <svg viewBox="0 0 960 232" role="img" aria-label="내일 가전 가동 스케줄 간트차트"><rect x="902.0" y="28" width="34.0" height="180" fill="var(--series-1)" opacity="0.05"/><rect x="120.0" y="28" width="306.0" height="180" fill="var(--series-1)" opacity="0.05"/><text x="273.0" y="42" text-anchor="middle" class="muted small">경부하 94원/kWh</text><rect x="426.0" y="28" width="272.0" height="180" fill="var(--series-1)" opacity="0.11"/><text x="562.0" y="42" text-anchor="middle" class="muted small">중간부하 148원/kWh</text><rect x="698.0" y="28" width="204.0" height="180" fill="var(--series-1)" opacity="0.18"/><text x="800.0" y="42" text-anchor="middle" class="muted small">최대부하 229원/kWh</text><text x="108" y="59.0" text-anchor="end" class="label">세탁기</text><line x1="358.0" y1="55.0" x2="902.0" y2="55.0" class="grid"/><rect class="tip" data-tip="세탁기 · 7시–9시 · 경부하 · 132원" x="358.0" y="43.0" width="66.0" height="24" rx="4" fill="var(--series-1)"/><text x="432.0" y="59.0" class="secondary small">7시 시작 · 132원</text><text x="108" y="101.0" text-anchor="end" class="label">건조기</text><line x1="358.0" y1="97.0" x2="902.0" y2="97.0" class="grid"/><rect class="tip" data-tip="건조기 · 9시–11시 · 중간부하 · 533원" x="426.0" y="85.0" width="66.0" height="24" rx="4" fill="var(--series-2)"/><text x="500.0" y="101.0" class="secondary small">9시 시작 · 533원</text><text x="108" y="143.0" text-anchor="end" class="label">식기세척기</text><line x1="120.0" y1="139.0" x2="936.0" y2="139.0" class="grid"/><rect class="tip" data-tip="식기세척기 · 0시–2시 · 경부하 · 207원" x="120.0" y="127.0" width="66.0" height="24" rx="4" fill="var(--series-3)"/><text x="194.0" y="143.0" class="secondary small">0시 시작 · 207원</text><text x="108" y="185.0" text-anchor="end" class="label">로봇청소기</text><line x1="426.0" y1="181.0" x2="732.0" y2="181.0" class="grid"/><rect class="tip" data-tip="로봇청소기 · 9시–10시 · 중간부하 · 7원" x="426.0" y="169.0" width="32.0" height="24" rx="4" fill="var(--series-4)"/><text x="466.0" y="185.0" class="secondary small">9시 시작 · 7원</text><text x="120.0" y="224" text-anchor="middle" class="muted small">0시</text><text x="222.0" y="224" text-anchor="middle" class="muted small">3시</text><text x="324.0" y="224" text-anchor="middle" class="muted small">6시</text><text x="426.0" y="224" text-anchor="middle" class="muted small">9시</text><text x="528.0" y="224" text-anchor="middle" class="muted small">12시</text><text x="630.0" y="224" text-anchor="middle" class="muted small">15시</text><text x="732.0" y="224" text-anchor="middle" class="muted small">18시</text><text x="834.0" y="224" text-anchor="middle" class="muted small">21시</text><text x="936.0" y="224" text-anchor="middle" class="muted small">24시</text></svg>
+  </div>
+
+  <div class="card">
+    <h2>시간대별 계획 부하 (Capa 관리)</h2>
+    <div class="sub">기저 부하 + 스케줄된 가전 부하의 합계 — 계약전력 한계 안에서 저원가 구간에 부하를 배치</div>
+    <svg viewBox="0 0 960 246" role="img" aria-label="시간대별 계획 부하 프로파일"><line x1="60" y1="156.7" x2="924" y2="156.7" class="grid"/><text x="52" y="160.7" text-anchor="end" class="muted small">1kW</text><line x1="60" y1="103.3" x2="924" y2="103.3" class="grid"/><text x="52" y="107.3" text-anchor="end" class="muted small">2kW</text><line x1="60" y1="50.0" x2="924" y2="50.0" class="grid"/><text x="52" y="54.0" text-anchor="end" class="muted small">3kW</text><path class="tip" data-tip="0시 · 1.25 kW" d="M67.0,210 V147.3 Q67.0,143.3 71.0,143.3 H85.0 Q89.0,143.3 89.0,147.3 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="1시 · 1.25 kW" d="M103.0,210 V147.3 Q103.0,143.3 107.0,143.3 H121.0 Q125.0,143.3 125.0,147.3 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="2시 · 0.15 kW" d="M139.0,210 V206.0 Q139.0,202.0 143.0,202.0 H157.0 Q161.0,202.0 161.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="3시 · 0.15 kW" d="M175.0,210 V206.0 Q175.0,202.0 179.0,202.0 H193.0 Q197.0,202.0 197.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="4시 · 0.15 kW" d="M211.0,210 V206.0 Q211.0,202.0 215.0,202.0 H229.0 Q233.0,202.0 233.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="5시 · 0.15 kW" d="M247.0,210 V206.0 Q247.0,202.0 251.0,202.0 H265.0 Q269.0,202.0 269.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="6시 · 0.15 kW" d="M283.0,210 V206.0 Q283.0,202.0 287.0,202.0 H301.0 Q305.0,202.0 305.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="7시 · 0.85 kW" d="M319.0,210 V168.7 Q319.0,164.7 323.0,164.7 H337.0 Q341.0,164.7 341.0,168.7 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="8시 · 0.85 kW" d="M355.0,210 V168.7 Q355.0,164.7 359.0,164.7 H373.0 Q377.0,164.7 377.0,168.7 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="9시 · 2.00 kW" d="M391.0,210 V107.3 Q391.0,103.3 395.0,103.3 H409.0 Q413.0,103.3 413.0,107.3 V210 Z" fill="var(--series-1)"/><text x="402.0" y="95.3" text-anchor="middle" class="secondary small">2.00kW</text><path class="tip" data-tip="10시 · 1.95 kW" d="M427.0,210 V110.0 Q427.0,106.0 431.0,106.0 H445.0 Q449.0,106.0 449.0,110.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="11시 · 0.15 kW" d="M463.0,210 V206.0 Q463.0,202.0 467.0,202.0 H481.0 Q485.0,202.0 485.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="12시 · 0.15 kW" d="M499.0,210 V206.0 Q499.0,202.0 503.0,202.0 H517.0 Q521.0,202.0 521.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="13시 · 0.15 kW" d="M535.0,210 V206.0 Q535.0,202.0 539.0,202.0 H553.0 Q557.0,202.0 557.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="14시 · 0.15 kW" d="M571.0,210 V206.0 Q571.0,202.0 575.0,202.0 H589.0 Q593.0,202.0 593.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="15시 · 0.15 kW" d="M607.0,210 V206.0 Q607.0,202.0 611.0,202.0 H625.0 Q629.0,202.0 629.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="16시 · 0.15 kW" d="M643.0,210 V206.0 Q643.0,202.0 647.0,202.0 H661.0 Q665.0,202.0 665.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="17시 · 0.15 kW" d="M679.0,210 V206.0 Q679.0,202.0 683.0,202.0 H697.0 Q701.0,202.0 701.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="18시 · 0.15 kW" d="M715.0,210 V206.0 Q715.0,202.0 719.0,202.0 H733.0 Q737.0,202.0 737.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="19시 · 0.15 kW" d="M751.0,210 V206.0 Q751.0,202.0 755.0,202.0 H769.0 Q773.0,202.0 773.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="20시 · 0.15 kW" d="M787.0,210 V206.0 Q787.0,202.0 791.0,202.0 H805.0 Q809.0,202.0 809.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="21시 · 0.15 kW" d="M823.0,210 V206.0 Q823.0,202.0 827.0,202.0 H841.0 Q845.0,202.0 845.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="22시 · 0.15 kW" d="M859.0,210 V206.0 Q859.0,202.0 863.0,202.0 H877.0 Q881.0,202.0 881.0,206.0 V210 Z" fill="var(--series-1)"/><path class="tip" data-tip="23시 · 0.15 kW" d="M895.0,210 V206.0 Q895.0,202.0 899.0,202.0 H913.0 Q917.0,202.0 917.0,206.0 V210 Z" fill="var(--series-1)"/><line x1="60" y1="50.0" x2="924" y2="50.0" stroke="#d03b3b" stroke-width="1.5"/><text x="924" y="44.0" text-anchor="end" class="secondary small">계약전력 한계 3 kW</text><line x1="60" y1="210" x2="924" y2="210" class="axis"/><text x="78.0" y="236" text-anchor="middle" class="muted small">0시</text><text x="186.0" y="236" text-anchor="middle" class="muted small">3시</text><text x="294.0" y="236" text-anchor="middle" class="muted small">6시</text><text x="402.0" y="236" text-anchor="middle" class="muted small">9시</text><text x="510.0" y="236" text-anchor="middle" class="muted small">12시</text><text x="618.0" y="236" text-anchor="middle" class="muted small">15시</text><text x="726.0" y="236" text-anchor="middle" class="muted small">18시</text><text x="834.0" y="236" text-anchor="middle" class="muted small">21시</text><text x="942.0" y="236" text-anchor="middle" class="muted small">24시</text></svg>
+  </div>
+
+  <div class="card">
+    <h2>센서 모니터링 · 이상 감지 (Risk/Issue 관리)</h2>
+    <div class="sub">시각대별 관리도(3σ) 기준 이상치 검출 — 최근 7일</div>
+    <svg viewBox="0 0 960 176" role="img" aria-label="실내 온도 (°C) 추이"><text x="60" y="14" class="label">실내 온도 (°C)</text><line x1="60" y1="104.3" x2="924" y2="104.3" class="grid"/><text x="52" y="108.3" text-anchor="end" class="muted small">24°</text><line x1="60" y1="59.7" x2="924" y2="59.7" class="grid"/><text x="52" y="63.7" text-anchor="end" class="muted small">29°</text><polyline points="60.0,84.2 65.2,99.0 70.3,107.5 75.5,107.5 80.7,112.6 85.9,112.7 91.0,120.4 96.2,126.6 101.4,122.5 106.6,125.9 111.7,120.8 116.9,119.9 122.1,107.3 127.3,111.3 132.4,95.1 137.6,93.9 142.8,90.0 148.0,83.9 153.1,83.6 158.3,78.5 163.5,75.1 168.6,81.3 173.8,80.7 179.0,86.8 184.2,94.0 189.3,94.0 194.5,94.7 199.7,107.0 204.9,111.0 210.0,115.7 215.2,118.1 220.4,121.0 225.6,124.0 230.7,121.0 235.9,116.2 241.1,114.2 246.3,112.9 251.4,106.2 256.6,101.6 261.8,95.0 266.9,85.4 272.1,85.9 277.3,80.8 282.5,81.0 287.6,73.1 292.8,80.9 298.0,83.0 303.2,82.4 308.3,89.0 313.5,97.3 318.7,100.6 323.9,106.5 329.0,108.7 334.2,117.7 339.4,122.7 344.6,120.9 349.7,117.2 354.9,122.2 360.1,120.2 365.2,118.5 370.4,110.2 375.6,107.5 380.8,99.4 385.9,95.6 391.1,89.1 396.3,87.1 401.5,81.5 406.6,80.5 411.8,77.6 417.0,79.0 422.2,80.2 427.3,84.4 432.5,91.1 437.7,97.9 442.9,102.4 448.0,111.2 453.2,112.2 458.4,111.3 463.5,117.3 468.7,120.6 473.9,126.6 479.1,125.0 484.2,117.6 489.4,119.0 494.6,112.9 499.8,106.8 504.9,37.4 510.1,94.1 515.3,86.2 520.5,88.9 525.6,87.5 530.8,79.3 536.0,80.7 541.1,79.1 546.3,82.2 551.5,83.1 556.7,90.9 561.8,96.3 567.0,101.3 572.2,106.4 577.4,117.3 582.5,113.1 587.7,119.7 592.9,122.4 598.1,123.7 603.2,120.8 608.4,116.6 613.6,119.3 618.8,113.3 623.9,104.2 629.1,104.3 634.3,93.9 639.4,88.5 644.6,88.2 649.8,80.2 655.0,83.5 660.1,79.2 665.3,79.2 670.5,88.2 675.7,88.0 680.8,88.6 686.0,99.5 691.2,97.3 696.4,108.4 701.5,111.9 706.7,115.8 711.9,122.0 717.1,120.5 722.2,122.2 727.4,122.5 732.6,117.9 737.7,113.5 742.9,108.2 748.1,106.7 753.3,106.4 758.4,90.7 763.6,93.9 768.8,84.3 774.0,86.8 779.1,79.8 784.3,78.2 789.5,80.2 794.7,82.9 799.8,89.7 805.0,90.5 810.2,92.3 815.4,102.8 820.5,105.8 825.7,107.7 830.9,115.7 836.0,119.6 841.2,122.5 846.4,123.6 851.6,119.0 856.7,115.4 861.9,117.1 867.1,107.5 872.3,103.0 877.4,100.0 882.6,95.3 887.8,85.1 893.0,85.5 898.1,82.2 903.3,82.3 908.5,77.1 913.7,79.4 918.8,77.8 924.0,84.5" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="60.0" y="168" text-anchor="middle" class="muted small">07/01</text><text x="184.2" y="168" text-anchor="middle" class="muted small">07/02</text><text x="308.3" y="168" text-anchor="middle" class="muted small">07/03</text><text x="432.5" y="168" text-anchor="middle" class="muted small">07/04</text><text x="556.7" y="168" text-anchor="middle" class="muted small">07/05</text><text x="680.8" y="168" text-anchor="middle" class="muted small">07/06</text><text x="805.0" y="168" text-anchor="middle" class="muted small">07/07</text><circle class="tip" data-tip="07-04 14:00 · 실내 온도 31.908 — 동시간대 평균 24.7 대비 +5.1σ" cx="504.9" cy="37.4" r="5" fill="#d03b3b" stroke="var(--surface-1)" stroke-width="2"/><text x="504.9" y="27.4" text-anchor="middle" class="secondary small">⚠ 이상</text></svg>
+    <svg viewBox="0 0 960 176" role="img" aria-label="실내 습도 (%) 추이"><text x="60" y="14" class="label">실내 습도 (%)</text><line x1="60" y1="104.3" x2="924" y2="104.3" class="grid"/><text x="52" y="108.3" text-anchor="end" class="muted small">47%</text><line x1="60" y1="59.7" x2="924" y2="59.7" class="grid"/><text x="52" y="63.7" text-anchor="end" class="muted small">57%</text><polyline points="60.0,106.9 65.2,112.4 70.3,99.2 75.5,89.6 80.7,79.5 85.9,85.1 91.0,52.9 96.2,72.1 101.4,49.5 106.6,44.3 111.7,46.0 116.9,54.4 122.1,51.1 127.3,53.7 132.4,47.0 137.6,72.7 142.8,81.0 148.0,76.3 153.1,105.9 158.3,115.4 163.5,126.1 168.6,124.4 173.8,119.1 179.0,113.3 184.2,110.4 189.3,111.5 194.5,113.1 199.7,89.5 204.9,83.4 210.0,73.7 215.2,59.2 220.4,65.9 225.6,41.3 230.7,47.5 235.9,47.1 241.1,47.6 246.3,49.1 251.4,49.1 256.6,55.7 261.8,61.3 266.9,62.8 272.1,92.3 277.3,109.4 282.5,101.8 287.6,98.8 292.8,108.2 298.0,108.8 303.2,119.2 308.3,108.8 313.5,102.4 318.7,103.5 323.9,109.5 329.0,79.0 334.2,69.9 339.4,55.9 344.6,47.5 349.7,59.1 354.9,55.1 360.1,38.6 365.2,54.4 370.4,43.8 375.6,51.3 380.8,71.4 385.9,71.1 391.1,86.4 396.3,87.1 401.5,87.6 406.6,104.1 411.8,115.6 417.0,119.5 422.2,124.6 427.3,122.5 432.5,104.3 437.7,104.3 442.9,89.6 448.0,89.7 453.2,69.6 458.4,64.6 463.5,52.5 468.7,51.1 473.9,37.6 479.1,42.3 484.2,50.7 489.4,43.1 494.6,37.4 499.8,54.6 504.9,59.6 510.1,73.6 515.3,76.7 520.5,94.7 525.6,105.7 530.8,105.3 536.0,111.9 541.1,118.2 546.3,122.4 551.5,117.6 556.7,107.9 561.8,101.5 567.0,103.4 572.2,89.0 577.4,87.8 582.5,68.0 587.7,62.4 592.9,61.2 598.1,49.5 603.2,43.0 608.4,45.8 613.6,47.7 618.8,55.1 623.9,63.4 629.1,65.9 634.3,70.1 639.4,77.1 644.6,91.4 649.8,95.9 655.0,98.6 660.1,116.1 665.3,113.1 670.5,126.1 675.7,112.5 680.8,106.5 686.0,110.5 691.2,91.9 696.4,90.0 701.5,89.9 706.7,66.4 711.9,38.0 717.1,52.5 722.2,48.7 727.4,48.4 732.6,43.5 737.7,43.7 742.9,54.5 748.1,50.3 753.3,64.4 758.4,74.7 763.6,79.0 768.8,94.8 774.0,99.0 779.1,108.2 784.3,110.9 789.5,110.7 794.7,106.2 799.8,126.6 805.0,100.3 810.2,114.6 815.4,91.1 820.5,89.3 825.7,71.9 830.9,67.5 836.0,66.5 841.2,50.5 846.4,60.0 851.6,49.7 856.7,44.9 861.9,45.5 867.1,39.1 872.3,74.2 877.4,57.0 882.6,75.1 887.8,73.7 893.0,94.6 898.1,100.6 903.3,109.0 908.5,118.4 913.7,116.7 918.8,119.5 924.0,125.6" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="60.0" y="168" text-anchor="middle" class="muted small">07/01</text><text x="184.2" y="168" text-anchor="middle" class="muted small">07/02</text><text x="308.3" y="168" text-anchor="middle" class="muted small">07/03</text><text x="432.5" y="168" text-anchor="middle" class="muted small">07/04</text><text x="556.7" y="168" text-anchor="middle" class="muted small">07/05</text><text x="680.8" y="168" text-anchor="middle" class="muted small">07/06</text><text x="805.0" y="168" text-anchor="middle" class="muted small">07/07</text></svg>
+  </div>
+
+  <div class="card">
+    <h2>자재 재고 현황 (자재관리)</h2>
+    <svg viewBox="0 0 960 262" role="img" aria-label="자재 잔여 일수와 발주점"><text x="158" y="42.0" text-anchor="end" class="label">식기세척기 세제(탭)</text><path class="tip" data-tip="식기세척기 세제(탭) · 잔여 2일 · 현재고 2개 · 발주점 3개" d="M170,27.0 H182.9 Q186.9,27.0 186.9,31.0 V45.0 Q186.9,49.0 182.9,49.0 H170 Z" fill="var(--series-1)"/><line x1="195.4" y1="23.0" x2="195.4" y2="53.0" class="axis" stroke-width="2"/><circle cx="198.9" cy="38.0" r="4" fill="#d03b3b"/><text x="208.9" y="42.0" class="secondary small">⚠ 2일  ·  발주 필요</text><text x="158" y="86.0" text-anchor="end" class="label">청소기 먼지봉투</text><path class="tip" data-tip="청소기 먼지봉투 · 잔여 12.9일 · 현재고 0.9개 · 발주점 0.4개" d="M170,71.0 H275.3 Q279.3,71.0 279.3,75.0 V89.0 Q279.3,93.0 275.3,93.0 H170 Z" fill="var(--series-1)"/><line x1="212.4" y1="67.0" x2="212.4" y2="97.0" class="axis" stroke-width="2"/><text x="289.3" y="86.0" class="secondary small">12.9일</text><text x="158" y="130.0" text-anchor="end" class="label">세탁세제</text><path class="tip" data-tip="세탁세제 · 잔여 15.4일 · 현재고 390ml · 발주점 132ml" d="M170,115.0 H296.5 Q300.5,115.0 300.5,119.0 V133.0 Q300.5,137.0 296.5,137.0 H170 Z" fill="var(--series-1)"/><line x1="214.1" y1="111.0" x2="214.1" y2="141.0" class="axis" stroke-width="2"/><text x="310.5" y="130.0" class="secondary small">15.4일</text><text x="158" y="174.0" text-anchor="end" class="label">섬유유연제</text><path class="tip" data-tip="섬유유연제 · 잔여 20.5일 · 현재고 325ml · 발주점 82.5ml" d="M170,159.0 H339.7 Q343.7,159.0 343.7,163.0 V177.0 Q343.7,181.0 339.7,181.0 H170 Z" fill="var(--series-1)"/><line x1="214.1" y1="155.0" x2="214.1" y2="185.0" class="axis" stroke-width="2"/><text x="353.7" y="174.0" class="secondary small">20.5일</text><text x="158" y="218.0" text-anchor="end" class="label">정수기 필터</text><path class="tip" data-tip="정수기 필터 · 잔여 60일 · 현재고 0.7개 · 발주점 0.1개" d="M170,203.0 H674.3 Q678.3,203.0 678.3,207.0 V221.0 Q678.3,225.0 674.3,225.0 H170 Z" fill="var(--series-1)"/><line x1="229.3" y1="199.0" x2="229.3" y2="229.0" class="axis" stroke-width="2"/><text x="688.3" y="218.0" class="secondary small">60일</text><text x="170" y="256" class="muted small">막대 = 잔여 사용가능 일수 · 세로선 = 발주점(리드타임+안전재고)</text></svg>
+    <h2 style="margin-top:18px">구매요청(PR) 리스트</h2>
+    <table><tr><th>품목</th><th>현재고</th><th>발주점</th><th>권장 발주량</th><th style='text-align:right'>발주 금액</th><th>리드타임</th><th>상태</th></tr><tr><td>식기세척기 세제(탭)</td><td>2 개</td><td>3 개</td><td>3팩 (180 개)</td><td class='num'>65,700원</td><td>3일</td><td><span class="badge crit">⚠ 긴급(결품 위험)</span></td></tr></table>
+  </div>
+
+  <div class="card">
+    <h2>이상 감지 알람 이력</h2>
+    <table><tr><th>시각</th><th>항목</th><th style='text-align:right'>측정값</th><th style='text-align:right'>편차</th><th>내용</th><th>등급</th></tr><tr><td>2026-07-04 14:00</td><td>온도</td><td class='num'>31.908</td><td class='num'>+5.1σ</td><td>실내 온도 31.908 — 동시간대 평균 24.7 대비 +5.1σ</td><td><span class="badge crit">⚠ 심각</span></td></tr><tr><td>2026-06-27 03:00</td><td>습도</td><td class='num'>83.533</td><td class='num'>+5.1σ</td><td>실내 습도 83.533 — 동시간대 평균 51.1 대비 +5.1σ</td><td><span class="badge crit">⚠ 심각</span></td></tr><tr><td>2026-06-23 02:00</td><td>습도</td><td class='num'>54.472</td><td class='num'>+3.1σ</td><td>실내 습도 54.472 — 동시간대 평균 48.0 대비 +3.1σ</td><td><span class="badge warn">경고</span></td></tr><tr><td>2026-06-19 04:00</td><td>전력</td><td class='num'>1.095</td><td class='num'>+5.3σ</td><td>소비 전력 1.095 — 동시간대 평균 0.2 대비 +5.3σ</td><td><span class="badge crit">⚠ 심각</span></td></tr><tr><td>2026-06-17 05:00</td><td>습도</td><td class='num'>49.339</td><td class='num'>-3.2σ</td><td>실내 습도 49.339 — 동시간대 평균 54.2 대비 -3.2σ</td><td><span class="badge warn">경고</span></td></tr></table>
+  </div>
+
+  <div class="sub" style="margin-top:14px">HomeFAB v1.0.0 ·
+    전 지표는 SQLite 수불/센서/가동 실적에서 산출 · 시뮬레이션/실측 겸용</div>
+</main>
+<div id="tip"></div>
+<script>
+const tip = document.getElementById('tip');
+document.querySelectorAll('.tip').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    tip.textContent = el.dataset.tip;
+    tip.style.opacity = 1;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 330) + 'px';
+    tip.style.top = (e.clientY + 16) + 'px';
+  });
+  el.addEventListener('mouseleave', () => tip.style.opacity = 0);
+});
+</script>
+</body></html>
